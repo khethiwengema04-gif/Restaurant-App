@@ -1,23 +1,23 @@
 
-// import { Router } from 'express'
+import { Router } from 'express'
 
-// import {
-//     register,
-//     login,
-//     getProfile,
-//     editProfile
-// } from '../controllers/authController'
+import {
+    register,
+    login,
+    getProfile,
+    editProfile
+} from '../controller/authController'
 
-// import { protect } from '../middleware/authMiddleware'
+import { protect } from '../middleware/authMiddleware'
 
-// const router = Router()
+const router = Router()
 
-// // Public routes
-// router.post('/register', register)
-// router.post('/login', login)
+// Public routes
+router.post('/register', register)
+router.post('/login', login)
 
-// // Protected routes
-// router.get('/profile', protect, getProfile)
-// router.put('/profile', protect, editProfile)
+// Protected routes
+router.get('/profile', protect, getProfile)
+router.put('/profile', protect, editProfile)
 
-// export default router
+export default router
