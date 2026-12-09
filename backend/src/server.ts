@@ -1,8 +1,10 @@
+
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import path from "path";
 import { testDbConnection } from "./config/database";
+import authRoutes from "./routes/authRoutes";
 
 dotenv.config();
 
@@ -15,9 +17,11 @@ const startServer = async () => {
 
     app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
+    // Authentication routes
+    app.use("/api/auth", authRoutes);
+
     try {
         await testDbConnection();
-
     } catch (error) {
         console.error("Unable to connect to the database:", error);
     }
@@ -25,6 +29,6 @@ const startServer = async () => {
     app.listen(PORT, () => {
         console.log(`http://localhost:${PORT}`);
     });
-}
+};
 
 startServer();
