@@ -87,4 +87,72 @@ export const register = async (
     }
 }
 
+// Login
+export const login = async (
+    req: Request,
+    res: Response
+) => {
+    try {
+        const data: LoginInput = req.body
 
+        const { email, password } = data
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: 'Email and password are required'
+            })
+        }
+
+        const user = await findUserByEmail(email)
+
+        if (!user) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
+            })
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        )
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
+            })
+        }
+
+        const secret = process.env.JWT_SECRET
+
+        if (!secret) {
+            throw new Error('JWT_SECRET is not configured')
+        }
+
+        const token = jwt.sign(
+            {
+                id: user.id,
+                email: user.email,
+                role: user.role
+            },
+            secret,
+            { expiresIn: '1d' }
+        )
+
+        const { password: savedPassword, ...userDetails } = user
+
+        return res.status(200).json({
+            message: 'Login successful',
+            token,
+            user: userDetails
+        })
+
+    } catch (error) {
+        console.error('Login error:', error)
+
+        return res.status(500).json({
+            message: 'Unable to login'
+        })
+    }
+}
+
+// Get logged-in user's profile
