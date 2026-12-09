@@ -1,0 +1,30 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import path from "path";
+import { testDbConnection } from "./config/database";
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+    app.use(express.json());
+    app.use(cors());
+
+    app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+
+    try {
+        await testDbConnection();
+
+    } catch (error) {
+        console.error("Unable to connect to the database:", error);
+    }
+
+    app.listen(PORT, () => {
+        console.log(`http://localhost:${PORT}`);
+    });
+}
+
+startServer();
