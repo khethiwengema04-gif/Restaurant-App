@@ -181,3 +181,53 @@ export const getProfile = async (
 }
 
 // Update profile
+export const editProfile = async (
+    req: AuthRequest,
+    res: Response
+) => {
+    try {
+        const data: UpdateProfileInput = req.body
+
+        const {
+            name,
+            surname,
+            email,
+            contact_number,
+            address
+        } = data
+
+        if (
+            !name || !surname || !email ||
+            !contact_number || !address
+        ) {
+            return res.status(400).json({
+                message: 'All fields are required'
+            })
+        }
+
+        const existingUser = await findUserByEmail(email)
+
+        if (existingUser && existingUser.id !== req.user!.id) {
+            return res.status(409).json({
+                message: 'Email is already in use'
+            })
+        }
+
+        const user = await updateUser(
+            req.user!.id,
+            data
+        )
+
+        return res.status(200).json({
+            message: 'Profile updated successfully',
+            user
+        })
+
+    } catch (error) {
+        console.error('Update profile error:', error)
+
+        return res.status(500).json({
+            message: 'Unable to update profile'
+        })
+    }
+}
