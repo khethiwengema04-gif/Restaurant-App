@@ -8,7 +8,7 @@ import {
     createUser,
     findUserById,
     updateUser
-} from '../services/authService'
+} from '../service/authService'
 
 import type {
     RegisterInput,
