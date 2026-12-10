@@ -60,3 +60,16 @@ export const updateCategory = async (
     return result.rows[0] || null
 }
 
+// Delete a category
+export const deleteCategory = async (
+    id: number
+): Promise<Category | null> => {
+    const result = await pool.query(
+        `DELETE FROM categories
+         WHERE id = $1
+         RETURNING *`,
+        [id]
+    )
+
+    return result.rows[0] || null
+}
