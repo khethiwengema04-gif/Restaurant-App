@@ -6,6 +6,8 @@ import path from "path";
 import { testDbConnection } from "./config/database";
 import authRoutes from "./routes/authRoutes";
 import categoryRoutes from './routes/categoryRoutes'
+import foodRoutes from './routes/foodRoutes'
+
 dotenv.config();
 
 const app = express();
@@ -20,6 +22,7 @@ const startServer = async () => {
     // Authentication routes
     app.use("/api/auth", authRoutes);
     app.use("/api/categories", categoryRoutes);
+    app.use("/api/food", foodRoutes);
 
     try {
         await testDbConnection();
