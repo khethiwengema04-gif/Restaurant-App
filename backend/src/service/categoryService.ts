@@ -41,3 +41,22 @@ export const createCategory = async (
     return result.rows[0]
 }
 
+// Update a category
+export const updateCategory = async (
+    id: number,
+    data: UpdateCategoryInput
+): Promise<Category | null> => {
+    const result = await pool.query(
+        `UPDATE categories
+         SET name = $1,
+             description = $2,
+             image_url = $3,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $4
+         RETURNING *`,
+        [data.name, data.description, data.image_url, id]
+    )
+
+    return result.rows[0] || null
+}
+
