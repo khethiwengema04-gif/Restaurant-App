@@ -5,7 +5,7 @@ import cors from "cors";
 import path from "path";
 import { testDbConnection } from "./config/database";
 import authRoutes from "./routes/authRoutes";
-
+import categoryRoutes from './routes/categoryRoutes'
 dotenv.config();
 
 const app = express();
@@ -19,6 +19,7 @@ const startServer = async () => {
 
     // Authentication routes
     app.use("/api/auth", authRoutes);
+    app.use("/api/categories", categoryRoutes);
 
     try {
         await testDbConnection();
