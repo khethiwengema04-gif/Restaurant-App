@@ -31,6 +31,7 @@ export const getCartItems = async (userId: number) => {
             cart_items.cart_id,
             cart_items.food_item_id,
             cart_items.quantity,
+            cart_items.customizations,
             cart_items.created_at,
             cart_items.updated_at,
             food_items.name,
@@ -55,21 +56,32 @@ export const addToCart = async (
 ): Promise<CartItem> => {
     const cart = await getOrCreateCart(userId)
 
+    const customizations = data.customizations ?? {
+        options: [],
+        removed_ingredients: []
+    }
+
     const result = await pool.query(
-        `INSERT INTO cart_items (cart_id, food_item_id, quantity)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (cart_id, food_item_id)
+        `INSERT INTO cart_items
+         (cart_id, food_item_id, quantity, customizations)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (cart_id, food_item_id, customizations)
          DO UPDATE SET
             quantity = cart_items.quantity + EXCLUDED.quantity,
             updated_at = CURRENT_TIMESTAMP
          RETURNING *`,
-        [cart.id, data.food_item_id, data.quantity]
+        [
+            cart.id,
+            data.food_item_id,
+            data.quantity,
+            JSON.stringify(customizations)
+        ]
     )
 
     return result.rows[0]
 }
 
-// Update cart item quantity
+// Update cart item quantity and customizations
 export const updateCartItem = async (
     userId: number,
     itemId: number,
@@ -78,13 +90,19 @@ export const updateCartItem = async (
     const result = await pool.query(
         `UPDATE cart_items
          SET quantity = $1,
+             customizations = COALESCE($2::jsonb, customizations),
              updated_at = CURRENT_TIMESTAMP
          FROM carts
          WHERE cart_items.cart_id = carts.id
-         AND carts.user_id = $2
-         AND cart_items.id = $3
+         AND carts.user_id = $3
+         AND cart_items.id = $4
          RETURNING cart_items.*`,
-        [data.quantity, userId, itemId]
+        [
+            data.quantity,
+            data.customizations ? JSON.stringify(data.customizations) : null,
+            userId,
+            itemId
+        ]
     )
 
     return result.rows[0] || null

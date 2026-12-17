@@ -19,6 +19,10 @@ export interface OrderItem {
     unit_price: number
     subtotal: number
     created_at: Date
+    customizations: {
+        options: number[]
+        removed_ingredients: string[]
+    }
 }
 
 export interface CreateOrderInput {

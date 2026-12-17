@@ -17,6 +17,7 @@ export const createOrder = async (
             `SELECT
                 ci.food_item_id,
                 ci.quantity,
+                ci.customizations,
                 fi.name,
                 fi.price,
                 fi.is_available
@@ -34,19 +35,78 @@ export const createOrder = async (
             throw new Error('Your shopping cart is empty')
         }
 
-        // Check food availability
+        let totalAmount = 0
+        const orderItems = []
+
         for (const item of cartItems) {
             if (!item.is_available) {
                 throw new Error(`${item.name} is currently unavailable`)
             }
-        }
 
-        // Calculate the order total
-        const totalAmount = cartItems.reduce(
-            (total, item) =>
-                total + Number(item.price) * Number(item.quantity),
-            0
-        )
+            const customizations = item.customizations ?? {
+                options: [],
+                removed_ingredients: []
+            }
+
+            const optionIds: number[] = customizations.options ?? []
+            const removedIngredients: string[] =
+                customizations.removed_ingredients ?? []
+
+            // Get selected options and their prices
+            let extraPrice = 0
+
+            if (optionIds.length > 0) {
+                const optionsResult = await client.query(
+                    `SELECT co.id, co.additional_price
+                     FROM customization_options co
+                     JOIN food_item_customization_groups fcg
+                        ON co.group_id = fcg.group_id
+                     WHERE fcg.food_item_id = $1
+                     AND co.id = ANY($2::integer[])
+                     AND co.is_available = TRUE`,
+                    [item.food_item_id, optionIds]
+                )
+
+                if (optionsResult.rows.length !== optionIds.length) {
+                    throw new Error('One or more selected options are invalid or unavailable')
+                }
+
+                extraPrice = optionsResult.rows.reduce(
+                    (total: number, option: any) =>
+                        total + Number(option.additional_price),
+                    0
+                )
+            }
+
+            // Check removed ingredients belong to this food item
+            if (removedIngredients.length > 0) {
+                const ingredientsResult = await client.query(
+                    `SELECT ingredient_name
+                     FROM food_item_ingredients
+                     WHERE food_item_id = $1
+                     AND ingredient_name = ANY($2::text[])`,
+                    [item.food_item_id, removedIngredients]
+                )
+
+                if (ingredientsResult.rows.length !== removedIngredients.length) {
+                    throw new Error('One or more removed ingredients are invalid')
+                }
+            }
+
+            const unitPrice = Number(item.price) + extraPrice
+            const subtotal = unitPrice * Number(item.quantity)
+
+            totalAmount += subtotal
+
+            orderItems.push({
+                food_item_id: item.food_item_id,
+                name: item.name,
+                quantity: item.quantity,
+                unitPrice,
+                subtotal,
+                customizations
+            })
+        }
 
         // Create the order
         const orderResult = await client.query(
@@ -58,21 +118,21 @@ export const createOrder = async (
 
         const order = orderResult.rows[0]
 
-        // Save each food item in the order
-        for (const item of cartItems) {
-            const subtotal = Number(item.price) * Number(item.quantity)
-
+        // Save food items and their customizations
+        for (const item of orderItems) {
             await client.query(
                 `INSERT INTO order_items
-                (order_id, food_item_id, food_name, quantity, unit_price, subtotal)
-                VALUES ($1, $2, $3, $4, $5, $6)`,
+                (order_id, food_item_id, food_name, quantity,
+                 unit_price, subtotal, customizations)
+                VALUES ($1, $2, $3, $4, $5, $6, $7)`,
                 [
                     order.id,
                     item.food_item_id,
                     item.name,
                     item.quantity,
-                    item.price,
-                    subtotal
+                    item.unitPrice,
+                    item.subtotal,
+                    JSON.stringify(item.customizations)
                 ]
             )
         }

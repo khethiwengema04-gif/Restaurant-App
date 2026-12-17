@@ -11,6 +11,10 @@ export interface CartItem {
     cart_id: number
     food_item_id: number
     quantity: number
+    customizations: {
+        options: number[]
+        removed_ingredients: string[]
+    }
     created_at: Date
     updated_at: Date
 }
@@ -18,8 +22,16 @@ export interface CartItem {
 export interface AddToCartInput {
     food_item_id: number
     quantity: number
+    customizations?: {
+        options: number[]
+        removed_ingredients: string[]
+    }
 }
 
 export interface UpdateCartItemInput {
     quantity: number
+    customizations?: {
+        options: number[]
+        removed_ingredients: string[]
+    }
 }
