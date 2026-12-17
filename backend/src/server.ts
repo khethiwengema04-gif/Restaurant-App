@@ -7,6 +7,8 @@ import { testDbConnection } from "./config/database";
 import authRoutes from "./routes/authRoutes";
 import categoryRoutes from './routes/categoryRoutes'
 import foodRoutes from './routes/foodRoutes'
+import orderRoutes from './routes/orderRoutes'
+import cartRoutes from './routes/cartRoutes'
 
 dotenv.config();
 
@@ -23,7 +25,8 @@ const startServer = async () => {
     app.use("/api/auth", authRoutes);
     app.use("/api/categories", categoryRoutes);
     app.use("/api/food", foodRoutes);
-
+    app.use("/api/orders", orderRoutes);
+    app.use("/api/cart", cartRoutes);
     try {
         await testDbConnection();
     } catch (error) {
