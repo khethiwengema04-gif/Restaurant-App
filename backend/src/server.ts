@@ -10,7 +10,7 @@ import foodRoutes from './routes/foodRoutes'
 import orderRoutes from './routes/orderRoutes'
 import cartRoutes from './routes/cartRoutes'
 import customizationRoutes from './routes/customizationRoutes'
-
+import foodCustomizationRoutes from './routes/foodCustomizationRoutes'
 
 dotenv.config();
 
@@ -30,6 +30,8 @@ const startServer = async () => {
     app.use("/api/orders", orderRoutes);
     app.use("/api/cart", cartRoutes);
     app.use("/api/customization", customizationRoutes);
+    app.use('/api/food-customizations', foodCustomizationRoutes)
+
 
     try {
         await testDbConnection();
