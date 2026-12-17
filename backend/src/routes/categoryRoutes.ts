@@ -10,16 +10,17 @@ import {
 } from '../controller/categoryController'
 
 import { protect } from '../middleware/authMiddleware'
+import { adminOnly } from '../middleware/adminMiddleware'
 
 const router = Router()
 
-// View categories (public)
+// Public routes
 router.get('/', getCategories)
 router.get('/:id', getCategory)
 
-// Manage categories (protected)
-router.post('/', protect, addCategory)
-router.put('/:id', protect, editCategory)
-router.delete('/:id', protect, removeCategory)
+// Admin routes
+router.post('/', protect, adminOnly, addCategory)
+router.put('/:id', protect, adminOnly, editCategory)
+router.delete('/:id', protect, adminOnly, removeCategory)
 
 export default router
